@@ -65,7 +65,7 @@ So please be patient if updates are slow, as I am balancing this with my studies
     To redo card choices, open **Reset card choices**, choose a character and target level,
     click **Reset** twice, then **Save & Close**. If a character picked a lower-level card at a
     higher level, some target levels can't be reset separately and won't be listed.
-    To change who plays the active scenario (e.g. a forced linked scenario), open **Scenario party**,
+    To change who plays the active scenario (e.g. a forced linked scenario), open the **Party** tab,
     pick a benched character next to the party member they should replace, click **Swap** twice, then
     **Save & Close**. This only works before the scenario is entered; the newcomer picks a battle goal again.
 5.  Start the game and load your campaign.
