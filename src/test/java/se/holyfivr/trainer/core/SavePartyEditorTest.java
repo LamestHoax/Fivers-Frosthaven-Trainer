@@ -30,9 +30,9 @@ class SavePartyEditorTest {
     private record Hero(String name, String classId, int level, int gold, int partyState, int weekRetired) {}
 
     private static final List<Hero> HEROES = List.of(
-            new Hero("Void", "DeathwalkerID", 1, 0, 1, 0),
-            new Hero("Little Guy", "BlinkbladeID", 2, 15, 0, 0),
-            new Hero("Vegemite", "GeminateID", 1, 12, 0, 0),
+            new Hero("Shade", "DeathwalkerID", 1, 0, 1, 0),
+            new Hero("Blade", "BlinkbladeID", 2, 15, 0, 0),
+            new Hero("Twin", "GeminateID", 1, 12, 0, 0),
             new Hero("Old Timer", "BoneshaperID", 3, 7, 1, 2));   // waiting to retire
 
     @Test
@@ -40,7 +40,7 @@ class SavePartyEditorTest {
         SavePartyEditor.PartyView view = editor.describe(save(false, false, List.of(1, 2)));
         assertNull(view.reason());
         assertEquals(4, view.scenarioId());
-        assertEquals(List.of("Little Guy", "Vegemite"), view.active().stream().map(SavePartyEditor.Member::name).toList());
+        assertEquals(List.of("Blade", "Twin"), view.active().stream().map(SavePartyEditor.Member::name).toList());
         assertEquals(List.of(0), view.bench().stream().map(SavePartyEditor.Member::characterIndex).toList());
         assertEquals("Blinkblade", view.active().get(0).className());
     }
@@ -54,7 +54,7 @@ class SavePartyEditorTest {
 
         SavePartyEditor.PartyView view = editor.describe(result);
         assertNull(view.reason());
-        assertEquals(List.of("Void", "Vegemite"), view.active().stream().map(SavePartyEditor.Member::name).toList());
+        assertEquals(List.of("Shade", "Twin"), view.active().stream().map(SavePartyEditor.Member::name).toList());
         assertEquals(List.of(1), view.bench().stream().map(SavePartyEditor.Member::characterIndex).toList());
 
         // GameState: slot class/ID changed, battle goal choice cleared, party states exchanged
@@ -89,7 +89,7 @@ class SavePartyEditorTest {
         byte[] back = editor.swap(there, 0, 1);
         // Only the cleared battle goal choice differs from the original
         SavePartyEditor.PartyView view = editor.describe(back);
-        assertEquals(List.of("Little Guy", "Vegemite"), view.active().stream().map(SavePartyEditor.Member::name).toList());
+        assertEquals(List.of("Blade", "Twin"), view.active().stream().map(SavePartyEditor.Member::name).toList());
     }
 
     @Test
@@ -105,7 +105,7 @@ class SavePartyEditorTest {
     @Test
     void refusesSameClassTwice() {
         List<Hero> heroes = new ArrayList<>(HEROES);
-        heroes.set(0, new Hero("Twin", "GeminateID", 1, 0, 1, 0));
+        heroes.set(0, new Hero("Copy", "GeminateID", 1, 0, 1, 0));
         byte[] source = save(heroes, false, false, List.of(1, 2));
         assertThrows(IllegalArgumentException.class, () -> editor.swap(source, 1, 0));
     }
@@ -131,8 +131,8 @@ class SavePartyEditorTest {
 
     @Test
     void formatsGuidsLikeDotNet() {
-        byte[] id = Base64.getDecoder().decode("EY6laTSr/02DS+VsZTb3VA==");
-        assertEquals("69a58e11-ab34-4dff-834b-e56c6536f754", SavePartyEditor.guidString(id));
+        byte[] id = Base64.getDecoder().decode("Z0UjAauJ780BI0VniavN7w==");
+        assertEquals("01234567-89ab-cdef-0123-456789abcdef", SavePartyEditor.guidString(id));
     }
 
     /* Opt-in check against real saves: FH_PARTY_SAVE=<save> FH_PARTY_EXPECTED=<known-good edit>   */
