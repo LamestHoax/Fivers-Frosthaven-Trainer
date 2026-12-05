@@ -27,6 +27,8 @@
                 data-tab="tab-enh" onclick="openTab(this)">Enhancements</button>
             <button type="button" class="tab-btn" data-tab="tab-cards"
                 onclick="openTab(this)">Reset card choices</button>
+            <button type="button" class="tab-btn" data-tab="tab-party"
+                onclick="openTab(this)">Scenario party</button>
         </div>
 
         <!-- Resource form holds all value inputs, the enhancement panel, and Save & Close -->
@@ -83,6 +85,35 @@
                 </table>
             </div>
 
+            <!-- Scenario party: swap a benched character into the active scenario (e.g. a forced
+                 linked scenario) before it is entered. Swap LINKS (GET), like the resets. -->
+            <div class="tab-panel" id="tab-party">
+                <div class="sidenote">Swaps a character into the active scenario in place of a party member,
+                    before the scenario is entered (useful for forced linked scenarios). The newcomer keeps
+                    the drawn battle goals but picks one again. Applied when you Save &amp; Close.</div>
+                <div class="sidenote" th:if="${param.partySwapped}">Party changed. Save &amp; Close to write it.</div>
+                <div class="sidenote" th:if="${param.partySwapError}">Could not safely swap these characters.</div>
+                <div class="sidenote" th:if="${scenarioParty.reason != null}" th:text="${scenarioParty.reason}"></div>
+                <div class="sidenote" th:if="${scenarioParty.reason == null and scenarioParty.bench.isEmpty()}">
+                    Every character is already in the party, so there is no one to swap in.</div>
+                <h3 class="enh-title" th:if="${scenarioParty.reason == null}"
+                    th:text="'Scenario ' + ${scenarioParty.scenarioId}"></h3>
+                <table class="enh-table" th:if="${scenarioParty.reason == null}">
+                    <tr th:each="member : ${scenarioParty.active}">
+                        <td class="enh-class" th:text="${member.name}"></td>
+                        <td class="enh-count" th:text="${member.className}"></td>
+                        <td th:unless="${scenarioParty.bench.isEmpty()}"><label>Replace with
+                            <select class="swap-target" onchange="updateSwapTarget(this)">
+                                <option th:each="spare : ${scenarioParty.bench}" th:value="${spare.characterIndex}"
+                                    th:text="${spare.name} + ' (' + ${spare.className} + ')'"></option>
+                            </select></label></td>
+                        <td th:unless="${scenarioParty.bench.isEmpty()}"><a class="btn warning-btn reset-link"
+                            th:href="@{/swap-party-member(outIndex=${member.characterIndex},inIndex=${scenarioParty.bench[0].characterIndex})}"
+                            onclick="return armReset(this)">Swap</a></td>
+                    </tr>
+                </table>
+            </div>
+
             <!-- Enhancements tab panel: reset LINKS (GET). Plain navigation, so the panel can
                  live inside the resource form (no nested forms) and needs no window.confirm. -->
             <div class="tab-panel" id="tab-enh" th:if="${!enhancementGroups.isEmpty()}">
@@ -129,9 +160,10 @@
             if (link.dataset.armed === "1") return true;    // second click: proceed
             document.querySelectorAll(".reset-link[data-armed='1']").forEach(other => {
                 other.dataset.armed = "0";
-                other.textContent = "Reset";
+                other.textContent = other.dataset.label;
                 other.classList.remove("armed");
             });
+            link.dataset.label = link.dataset.label || link.textContent;
             link.dataset.armed = "1";
             link.textContent = "Confirm?";
             link.classList.add("armed");
@@ -145,6 +177,16 @@
             link.href = url.toString();
             link.dataset.armed = "0";
             link.textContent = "Reset";
+            link.classList.remove("armed");
+        }
+
+        function updateSwapTarget(select) {
+            const link = select.closest("tr").querySelector("a.reset-link");
+            const url = new URL(link.href, window.location.href);
+            url.searchParams.set("inIndex", select.value);
+            link.href = url.toString();
+            link.dataset.armed = "0";
+            link.textContent = "Swap";
             link.classList.remove("armed");
         }
 

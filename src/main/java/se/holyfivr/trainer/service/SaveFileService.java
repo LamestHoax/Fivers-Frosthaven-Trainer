@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import se.holyfivr.trainer.core.ActiveSessionData;
 import se.holyfivr.trainer.core.SaveCardChoiceEditor;
 import se.holyfivr.trainer.core.SaveEnhancementEditor;
+import se.holyfivr.trainer.core.SavePartyEditor;
 import se.holyfivr.trainer.core.parser.SaveFileParser;
 import se.holyfivr.trainer.model.EnhancementGroup;
 import se.holyfivr.trainer.model.SaveCharacter;
@@ -42,15 +43,17 @@ public class SaveFileService {
     private final SaveFileParser saveFileParser;
     private final SaveEnhancementEditor enhancementEditor;
     private final SaveCardChoiceEditor cardChoiceEditor;
+    private final SavePartyEditor partyEditor;
 
     public SaveFileService(ActiveSessionData activeSessionData, FileService fileService,
             SaveFileParser saveFileParser, SaveEnhancementEditor enhancementEditor,
-            SaveCardChoiceEditor cardChoiceEditor) {
+            SaveCardChoiceEditor cardChoiceEditor, SavePartyEditor partyEditor) {
         this.activeSessionData = activeSessionData;
         this.fileService = fileService;
         this.saveFileParser = saveFileParser;
         this.enhancementEditor = enhancementEditor;
         this.cardChoiceEditor = cardChoiceEditor;
+        this.partyEditor = partyEditor;
     }
 
     /* ======================================================================== */
@@ -201,6 +204,53 @@ public class SaveFileService {
                 return false;
             }
             activeSessionData.setSaveFileBytes(reset);
+            activeSessionData.setSaveCharacters(characters);
+            activeSessionData.setEnhancementGroups(groups);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /* ======================================================================== */
+    /* Describes the active scenario's party and the benched characters that    */
+    /* could be swapped in (or why that isn't possible for this save).          */
+    /* ======================================================================== */
+    public SavePartyEditor.PartyView getScenarioParty() {
+        byte[] saveBytes = activeSessionData.getSaveFileBytes();
+        if (saveBytes == null) {
+            return SavePartyEditor.PartyView.unavailable("No save file is open.");
+        }
+        try {
+            return partyEditor.describe(saveBytes);
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            return SavePartyEditor.PartyView.unavailable("This save could not be read.");
+        }
+    }
+
+    /* ======================================================================== */
+    /* Swaps a benched character into the active scenario in place of a party   */
+    /* member, in memory. Persisted on Save & Close, like the other resets. The */
+    /* result is parsed before it replaces the session, so a failed swap leaves */
+    /* the session unchanged. Returns false if the swap was refused or failed.  */
+    /* ======================================================================== */
+    public boolean swapPartyMember(int outIndex, int inIndex) {
+        byte[] saveBytes = activeSessionData.getSaveFileBytes();
+        if (saveBytes == null) {
+            return false;
+        }
+        try {
+            byte[] swapped = partyEditor.swap(saveBytes, outIndex, inIndex);
+            List<SaveCharacter> characters = saveFileParser.parse(swapped);
+            List<EnhancementGroup> groups = enhancementEditor.parseGroups(swapped);
+            if (characters.isEmpty()) {
+                return false;
+            }
+            activeSessionData.setSaveFileBytes(swapped);
             activeSessionData.setSaveCharacters(characters);
             activeSessionData.setEnhancementGroups(groups);
             return true;

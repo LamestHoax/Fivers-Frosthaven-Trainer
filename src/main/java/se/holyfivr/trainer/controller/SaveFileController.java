@@ -56,6 +56,7 @@ public class SaveFileController {
         model.addAttribute("saveCharacters", activeSessionData.getSaveCharacters());
         model.addAttribute("enhancementGroups", activeSessionData.getEnhancementGroups());
         model.addAttribute("cardChoiceResets", saveFileService.getCardChoiceResets());
+        model.addAttribute("scenarioParty", saveFileService.getScenarioParty());
         return "savefile";
     }
 
@@ -77,6 +78,18 @@ public class SaveFileController {
             @RequestParam("targetLevel") int targetLevel) {
         boolean reset = saveFileService.resetCardChoices(characterIndex, targetLevel);
         return reset ? "redirect:/savefile" : "redirect:/savefile?cardResetError=true";
+    }
+
+    /* ======================================================================== */
+    /* Swaps a benched character into the active scenario's party in place of   */
+    /* a party member (indexes into the save's character list). In memory only; */
+    /* written on Save & Close.                                                 */
+    /* ======================================================================== */
+    @GetMapping("/swap-party-member")
+    public String swapPartyMember(@RequestParam("outIndex") int outIndex,
+            @RequestParam("inIndex") int inIndex) {
+        boolean swapped = saveFileService.swapPartyMember(outIndex, inIndex);
+        return swapped ? "redirect:/savefile?partySwapped=true" : "redirect:/savefile?partySwapError=true";
     }
 
     /* ======================================================================== */

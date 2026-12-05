@@ -6,7 +6,7 @@
 ---
 
 <div style="max-width: 1000px; margin: auto; font-size: 1.1em; line-height: 1.6em; font-weight: bold; ">
-Fivers Frosthaven Trainer is a tool for modifying the digital version of Frosthaven. It edits two kinds of files: the `Base.ruleset` file (game rules: characters, items, ability cards) and campaign savefiles (per-character gold and resources). Since the game engine requires the ruleset to maintain its exact size (byte-for-byte), this tool acts as a safe editor that allows you to modify game data without corrupting the file.
+Fivers Frosthaven Trainer is a tool for modifying the digital version of Frosthaven. It edits two kinds of files: the `Base.ruleset` file (game rules: characters, items, ability cards) and campaign savefiles (per-character gold and resources, card choices, enhancements and the active scenario's party). Since the game engine requires the ruleset to maintain its exact size (byte-for-byte), this tool acts as a safe editor that allows you to modify game data without corrupting the file.
 </div>
 <div style="max-width: 1000px; margin: auto; text-align: center;">
 <h2> Who am I?</h2>
@@ -33,6 +33,7 @@ So please be patient if updates are slow, as I am balancing this with my studies
 *   ✅**Mass Ability Card Editing** All ability card values can be edited to desired values in a popup window with all needed fields. Leave fields empty to skip changing that value.
 *   ✅**Savefile Editing:** Open a campaign savefile (`.dat`) and edit gold and materials (lumber, metal, hide) for each character, plus the town's herbs and stats (morale, prosperity, soldiers, defense, guard perk points). A backup of the save is created automatically the first time it's opened.
 *   ✅**Reset card choices (experimental):** Reopen spent card choices without changing character level.
+*   ✅**Scenario party swap (experimental):** Swap a benched character into the active scenario in place of a party member, before the scenario is entered. Useful for forced linked scenarios, which don't let you change the party in game.
 
 ## Upcoming Features
 *   **Summon Cards:** Fix so summon cards work. Currently summons are unaffected by any changes in the program.
@@ -64,6 +65,9 @@ So please be patient if updates are slow, as I am balancing this with my studies
     To redo card choices, open **Reset card choices**, choose a character and target level,
     click **Reset** twice, then **Save & Close**. If a character picked a lower-level card at a
     higher level, some target levels can't be reset separately and won't be listed.
+    To change who plays the active scenario (e.g. a forced linked scenario), open **Scenario party**,
+    pick a benched character next to the party member they should replace, click **Swap** twice, then
+    **Save & Close**. This only works before the scenario is entered; the newcomer picks a battle goal again.
 5.  Start the game and load your campaign.
 
 Only one file can be open at a time. Save or close the current ruleset/savefile before opening the other.
